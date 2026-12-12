@@ -44,6 +44,11 @@ spec] and runs against the [Mustache v1.4.2 spec] tests.
   template
   - `{{>partial_property}}`
 
+Beyond the spec, Ribboncurls has an optional strict mode, which returns
+an error when a variable isn't found in the data instead of rendering it
+as empty. Use `render_with_options` in the library or `--strict` in the
+CLI.
+
 ## Code of Conduct
 
 This project and everyone participating in it is governed by the
