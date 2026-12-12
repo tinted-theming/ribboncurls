@@ -19,8 +19,8 @@ pub enum RibboncurlsError {
     MissingDelimiter,
     #[error("missing end tag")]
     MissingEndTag,
-    #[error("missing data")]
-    MissingData,
+    #[error("missing data for variable: {0}")]
+    MissingData(String),
     #[error("string too large")]
     StringSize,
     #[error("bad tag")]
@@ -47,6 +47,16 @@ struct RenderCtx {
     section_path: Vec<String>,
     newline: Newline,
     indent: u8,
+    strict: bool,
+}
+
+/// Options for [`render_with_options`].
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct RenderOptions {
+    /// Return [`RibboncurlsError::MissingData`] when a variable is not found
+    /// in the data, instead of rendering it as empty. Sections and inverted
+    /// sections are not affected, since a missing section name is falsy.
+    pub strict: bool,
 }
 
 /// Renders a template string using YAML data and optional partials.
@@ -61,6 +71,25 @@ pub fn render(
     template: &str,
     data: &str,
     partials: Option<&str>,
+) -> Result<String, RibboncurlsError> {
+    render_with_options(template, data, partials, RenderOptions::default())
+}
+
+/// Renders a template string using YAML data, optional partials and
+/// [`RenderOptions`].
+///
+/// # Errors
+///
+/// Returns a [`RibboncurlsError`] if:
+/// - The template cannot be tokenized or parsed.
+/// - The data or partials cannot be deserialized from YAML.
+/// - Rendering fails due to invalid template structure.
+/// - `options.strict` is set and a variable is not found in the data.
+pub fn render_with_options(
+    template: &str,
+    data: &str,
+    partials: Option<&str>,
+    options: RenderOptions,
 ) -> Result<String, RibboncurlsError> {
     let data_stack = vec![serde_yaml::from_str(data).unwrap_or(Value::String(data.to_string()))];
     let mut ctx = TokenCtx {
@@ -80,6 +109,7 @@ pub fn render(
         section_path: vec![],
         newline: get_newline_variant(template),
         indent: 0,
+        strict: options.strict,
     };
     render_syntax_tree(&syntax_tree, &mut render_context)
 }
@@ -100,7 +130,9 @@ pub fn render(
 /// - Errors while building or rendering a nested syntax tree.
 /// - Failures that occur when rendering sequences or nested sections.
 ///
-/// Missing data values don’t cause an error — those placeholders just render as empty.
+/// Missing data values don’t cause an error — those placeholders just render as empty —
+/// unless `ctx.strict` is set, in which case a missing variable returns
+/// [`RibboncurlsError::MissingData`].
 fn render_syntax_tree(
     syntax_tree: &[SyntaxItem],
     ctx: &mut RenderCtx,
@@ -146,11 +178,15 @@ fn render_syntax_tree(
             SyntaxItem::EscapedVariable(content) => {
                 if let Some(value) = get_value_from_context(ctx, content.as_str()) {
                     output.push_str(&escape_html(&serde_yaml_value_to_string(value)));
+                } else if ctx.strict {
+                    return Err(RibboncurlsError::MissingData(content.clone()));
                 }
             }
             SyntaxItem::Variable(content) => {
                 if let Some(value) = get_value_from_context(ctx, content.as_str()) {
                     output.push_str(&serde_yaml_value_to_string(value));
+                } else if ctx.strict {
+                    return Err(RibboncurlsError::MissingData(content.clone()));
                 }
             }
             SyntaxItem::Partial {
