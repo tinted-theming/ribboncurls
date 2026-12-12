@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add `render_with_options` and `RenderOptions`. With `strict` set, a
+  variable that isn't found in the data returns
+  `RibboncurlsError::MissingData` instead of rendering as empty.
+
+### Changed
+
+- `RibboncurlsError::MissingData` now includes the variable name.
+
 ## 0.5.0 - 2025-11-03
 
 ### Changed

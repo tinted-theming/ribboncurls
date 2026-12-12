@@ -76,6 +76,7 @@ The following is a table of the available subcommands for the CLI tool, includin
 | `--data-file` `-f` | Path to your YAML data file. | `--data` and/or `--data-file` | Repeat | `render` | `ribboncurls render /path/to/file.mustache --data-file="/path/to/custom/data-file.yaml"` |
 | `--partials` `-p` | A path to a file that contains YAML partial data. | Optional | Repeat | `render` | `ribboncurls path/to/file.mustache --partials="path/to/partials-file.yaml" --partials="path/to/some/other/file.yaml"` |
 | `--partial-file` `-f` | YAML data containing a \"partial\" property name and \"partial\" value (path to file to use as partial). | Optional | Repeat | `render` | `ribboncurls render path/to/file.mustache --partial-file="property_name: path/to/file.mustache"` |
+| `--strict` | Error when a variable is not found in the data, instead of rendering it as empty. Sections are not affected. | Optional | No repeat | `render` | `ribboncurls render /path/to/file.mustache --data-file="/path/to/data.yaml" --strict` |
 | `--out` `-o` | Writes stdout to a file. | Optional | No repeat | `render` | `ribboncurls render /path/to/file.mustache" --out="./output.html"` |
 | `--help` `-h`     | Displays help information for the subcommand. | Optional | No repeat | All | `ribboncurls --help`, `ribboncurls render --help`, etc |
 | `--version` `-V`  | Displays the current `ribboncurls-cli` version. | Optional | No repeat | All | `ribboncurls --version` |

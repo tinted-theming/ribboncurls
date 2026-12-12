@@ -297,6 +297,75 @@ fn test_operation_render_out() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn test_operation_render_strict_missing_data() -> Result<()> {
+    // -------
+    // Arrange
+    // -------
+    let mustache_filepath = String::from("./tests/fixtures/variables.mustache");
+    let yaml_data = "name: World";
+
+    // ---
+    // Act
+    // ---
+    let (stdout, stderr) = run_command(vec![
+        COMMAND_PATH.to_string(),
+        SUBCOMMAND_PATH.to_string(),
+        "--strict".to_string(),
+        format!("--data={}", yaml_data),
+        mustache_filepath,
+    ])
+    .unwrap();
+
+    // ------
+    // Assert
+    // ------
+    assert!(
+        stderr.contains("missing data for variable: lastname"),
+        "stderr does not contain the expected output"
+    );
+    assert!(stdout.is_empty(), "stdout should be empty");
+
+    Ok(())
+}
+
+#[test]
+fn test_operation_render_strict_all_data() -> Result<()> {
+    // -------
+    // Arrange
+    // -------
+    let mustache_filepath = String::from("./tests/fixtures/variables.mustache");
+    let yaml_data_name = "name: Gillian";
+    let yaml_data_lastname = "lastname: Doe";
+
+    // ---
+    // Act
+    // ---
+    let (stdout, stderr) = run_command(vec![
+        COMMAND_PATH.to_string(),
+        SUBCOMMAND_PATH.to_string(),
+        "--strict".to_string(),
+        format!("--data={}", yaml_data_name),
+        format!("--data={}", yaml_data_lastname),
+        mustache_filepath,
+    ])
+    .unwrap();
+
+    // ------
+    // Assert
+    // ------
+    assert!(
+        stdout.contains("Hello, Gillian Doe!"),
+        "stdout does not contain the expected output"
+    );
+    assert!(
+        stderr.is_empty(),
+        "stderr does not contain the expected output"
+    );
+
+    Ok(())
+}
+
 pub fn run_command(command_vec: Vec<String>) -> Result<(String, String), Box<dyn Error>> {
     let output = Command::new(COMMAND_PATH)
         .args(&command_vec[1..])
