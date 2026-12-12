@@ -297,6 +297,112 @@ fn test_operation_render_out() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn test_operation_render_multiline_partial_file() -> Result<()> {
+    // -------
+    // Arrange
+    // -------
+    let mustache_filepath = String::from("./tests/fixtures/partial-template.mustache");
+    let yaml_data = "{name: World, place: Ribboncurls}";
+
+    // ---
+    // Act
+    // ---
+    let (stdout, stderr) = run_command(vec![
+        COMMAND_PATH.to_string(),
+        SUBCOMMAND_PATH.to_string(),
+        format!("--data={}", yaml_data),
+        "--partial-file=greeting: ./tests/fixtures/partial-greeting.mustache".to_string(),
+        mustache_filepath,
+    ])
+    .unwrap();
+
+    // ------
+    // Assert
+    // ------
+    assert!(
+        stdout.contains("Header\nHello, World!\nWelcome to Ribboncurls.\nFooter"),
+        "stdout does not contain the expected output"
+    );
+    assert!(
+        stderr.is_empty(),
+        "stderr does not contain the expected output"
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_operation_render_single_line_partial_file() -> Result<()> {
+    // -------
+    // Arrange
+    // -------
+    let mustache_filepath = String::from("./tests/fixtures/partial-template.mustache");
+    let yaml_data = "{name: World, place: Ribboncurls}";
+
+    // ---
+    // Act
+    // ---
+    let (stdout, stderr) = run_command(vec![
+        COMMAND_PATH.to_string(),
+        SUBCOMMAND_PATH.to_string(),
+        format!("--data={}", yaml_data),
+        "--partial-file=greeting: ./tests/fixtures/partial-greeting-single-line.mustache"
+            .to_string(),
+        mustache_filepath,
+    ])
+    .unwrap();
+
+    // ------
+    // Assert
+    // ------
+    assert!(
+        stdout.contains("Header\nHello, World!Footer"),
+        "stdout does not contain the expected output"
+    );
+    assert!(
+        stderr.is_empty(),
+        "stderr does not contain the expected output"
+    );
+
+    Ok(())
+}
+
+#[test]
+fn test_operation_render_multiline_partials() -> Result<()> {
+    // -------
+    // Arrange
+    // -------
+    let mustache_filepath = String::from("./tests/fixtures/partial-template.mustache");
+    let yaml_data = "{name: World, place: Ribboncurls}";
+
+    // ---
+    // Act
+    // ---
+    let (stdout, stderr) = run_command(vec![
+        COMMAND_PATH.to_string(),
+        SUBCOMMAND_PATH.to_string(),
+        format!("--data={}", yaml_data),
+        "--partials=./tests/fixtures/partials.yaml".to_string(),
+        mustache_filepath,
+    ])
+    .unwrap();
+
+    // ------
+    // Assert
+    // ------
+    assert!(
+        stdout.contains("Header\nHello, World!\nWelcome to Ribboncurls.\nFooter"),
+        "stdout does not contain the expected output"
+    );
+    assert!(
+        stderr.is_empty(),
+        "stderr does not contain the expected output"
+    );
+
+    Ok(())
+}
+
 pub fn run_command(command_vec: Vec<String>) -> Result<(String, String), Box<dyn Error>> {
     let output = Command::new(COMMAND_PATH)
         .args(&command_vec[1..])
