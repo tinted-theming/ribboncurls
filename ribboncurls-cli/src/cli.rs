@@ -53,6 +53,13 @@ fn build_cli() -> Command {
                         .required(false),
                 )
                 .arg(
+                    Arg::new("strict")
+                        .help("Error when a variable is not found in the data, instead of rendering it as empty")
+                        .long("strict")
+                        .action(ArgAction::SetTrue)
+                        .required(false),
+                )
+                .arg(
                     Arg::new("out")
                         .short('o')
                         .help("Path to the output file")
