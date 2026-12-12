@@ -14,6 +14,7 @@ fn main() -> Result<()> {
     let cli_matches = get_matches();
 
     if let Some(("render", sub_matches)) = cli_matches.subcommand() {
+        let is_strict = sub_matches.get_flag("strict");
         let out_path_option: Option<PathBuf> =
             sub_matches.get_one::<String>("out").map(PathBuf::from);
         let mustache_input = sub_matches
@@ -56,6 +57,7 @@ fn main() -> Result<()> {
             cli_partials,
             partials_with_filepath,
             out_path_option,
+            is_strict,
         )?;
     } else {
         println!("Basic usage: {BIN_NAME} render <mustache-file-path> <yaml-data-file-path>");

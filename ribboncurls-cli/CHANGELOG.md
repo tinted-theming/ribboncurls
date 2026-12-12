@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Add `--strict` flag to `render`, which errors when a variable is not
+  found in the data instead of rendering it as empty.
+
 ## [0.5.0] - 2025-11-03
 
 ### Changed
