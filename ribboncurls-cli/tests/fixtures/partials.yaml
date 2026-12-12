@@ -1,0 +1,1 @@
+greeting: ./tests/fixtures/partial-greeting.mustache

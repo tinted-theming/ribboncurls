@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Fix bug where partials with more than one line give a YAML error when
+  passed with `--partial-file` or `--partials`.
+
 ## [0.5.0] - 2025-11-03
 
 ### Changed
