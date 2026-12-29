@@ -12,6 +12,7 @@ pub fn render(
     partials_paths: Vec<&String>,
     partials_content_option: Option<String>,
     out_path_option: Option<PathBuf>,
+    is_strict: bool,
 ) -> Result<()> {
     // Combine content from --partials and --partials-file and read_from_string paths
     let partials = {
@@ -75,7 +76,13 @@ pub fn render(
         ))
     };
 
-    let output = ribboncurls::render(&template_result?, &data_string, Some(&partials))?;
+    let options = ribboncurls::RenderOptions { strict: is_strict };
+    let output = ribboncurls::render_with_options(
+        &template_result?,
+        &data_string,
+        Some(&partials),
+        options,
+    )?;
 
     if let Some(out_path) = out_path_option {
         write_to_file(&out_path, &output)?;

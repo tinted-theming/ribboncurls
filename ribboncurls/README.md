@@ -43,6 +43,25 @@ assert_eq!(result, r#"<header>Some header partial</header>Hello, world!
 <footer>Footer partial content goes here</footer>"#);
 ```
 
+### Strict mode
+
+By default, a variable that isn't found in the data renders as empty, as
+the Mustache spec requires. Set `strict` in `RenderOptions` to get a
+`RibboncurlsError::MissingData` error with the variable name instead.
+Sections and inverted sections are not affected, since a missing section
+name is falsy.
+
+```rust
+let template = r#"Hello, {{name}}!"#;
+let data = r#"{"other": "value"}"#;
+let options = ribboncurls::RenderOptions { strict: true };
+let result = ribboncurls::render_with_options(template, data, None, options);
+assert!(matches!(
+    result,
+    Err(ribboncurls::RibboncurlsError::MissingData(name)) if name == "name"
+));
+```
+
 ### Advanced usage
 
 Have a look at the [Mustache specification] for more detailed Mustache

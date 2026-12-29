@@ -258,3 +258,109 @@ fn nested_inverted_section() {
 
     assert_eq!(template, "Ribboncurls!");
 }
+
+#[test]
+fn strict_renders_when_all_variables_exist() {
+    let template = "Hello, {{name}} {{{lastname}}}!";
+    let data = r#"{"name": "Gillian", "lastname": "Doe"}"#;
+    let options = ribboncurls::RenderOptions { strict: true };
+    let result = ribboncurls::render_with_options(template, data, None, options).unwrap();
+
+    assert_eq!(result, "Hello, Gillian Doe!");
+}
+
+#[test]
+fn strict_errors_on_missing_variable() {
+    let template = "Hello, {{name}}!";
+    let data = r#"{"other": "value"}"#;
+    let options = ribboncurls::RenderOptions { strict: true };
+    let result = ribboncurls::render_with_options(template, data, None, options);
+
+    assert!(
+        matches!(result, Err(ribboncurls::RibboncurlsError::MissingData(ref name)) if name == "name")
+    );
+}
+
+#[test]
+fn strict_errors_on_missing_unescaped_variable() {
+    let template = "Hello, {{{name}}} {{&lastname}}!";
+    let data = r#"{"name": "Gillian"}"#;
+    let options = ribboncurls::RenderOptions { strict: true };
+    let result = ribboncurls::render_with_options(template, data, None, options);
+
+    assert!(
+        matches!(result, Err(ribboncurls::RibboncurlsError::MissingData(ref name)) if name == "lastname")
+    );
+}
+
+#[test]
+fn strict_errors_on_missing_dotted_variable() {
+    let template = "{{a.b.c}}";
+    let data = "a: { b: {} }";
+    let options = ribboncurls::RenderOptions { strict: true };
+    let result = ribboncurls::render_with_options(template, data, None, options);
+
+    assert!(
+        matches!(result, Err(ribboncurls::RibboncurlsError::MissingData(ref name)) if name == "a.b.c")
+    );
+}
+
+#[test]
+fn strict_errors_on_missing_variable_in_section() {
+    let template = "{{#items}}{{name}}: {{price}}\n{{/items}}";
+    let data = r#"
+        items:
+          - name: Apple
+            price: 1
+          - name: Pear
+    "#;
+    let options = ribboncurls::RenderOptions { strict: true };
+    let result = ribboncurls::render_with_options(template, data, None, options);
+
+    assert!(
+        matches!(result, Err(ribboncurls::RibboncurlsError::MissingData(ref name)) if name == "price")
+    );
+}
+
+#[test]
+fn strict_errors_on_missing_variable_in_partial() {
+    let template = "{{>greeting}}";
+    let partials = "greeting: Hello, {{name}}!";
+    let data = r#"{"other": "value"}"#;
+    let options = ribboncurls::RenderOptions { strict: true };
+    let result = ribboncurls::render_with_options(template, data, Some(partials), options);
+
+    assert!(
+        matches!(result, Err(ribboncurls::RibboncurlsError::MissingData(ref name)) if name == "name")
+    );
+}
+
+#[test]
+fn strict_renders_null_variable_as_empty() {
+    let template = "Hello, {{name}}!";
+    let data = "name: null";
+    let options = ribboncurls::RenderOptions { strict: true };
+    let result = ribboncurls::render_with_options(template, data, None, options).unwrap();
+
+    assert_eq!(result, "Hello, !");
+}
+
+#[test]
+fn strict_allows_missing_section_names() {
+    let template = "{{#admin}}YES{{/admin}}{{^admin}}NO{{/admin}}";
+    let data = r#"{"other": "value"}"#;
+    let options = ribboncurls::RenderOptions { strict: true };
+    let result = ribboncurls::render_with_options(template, data, None, options).unwrap();
+
+    assert_eq!(result, "NO");
+}
+
+#[test]
+fn non_strict_renders_missing_variable_as_empty() {
+    let template = "Hello, {{name}}!";
+    let data = r#"{"other": "value"}"#;
+    let options = ribboncurls::RenderOptions::default();
+    let result = ribboncurls::render_with_options(template, data, None, options).unwrap();
+
+    assert_eq!(result, "Hello, !");
+}
