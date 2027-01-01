@@ -1,6 +1,6 @@
 use anyhow::{anyhow, Context, Result};
+use serde_yaml::{Mapping, Value};
 use std::collections::HashMap;
-use std::fmt::Write as FmtWrite;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -134,10 +134,11 @@ fn load_partials(partials: &str) -> Result<String> {
 
     let partials_with_content = partials_with_content_result?;
 
-    let mut combined_content = String::new();
+    // Serialize with serde_yaml so multi-line content is quoted correctly
+    let mut mapping = Mapping::new();
     for (key, content) in partials_with_content {
-        FmtWrite::write_fmt(&mut combined_content, format_args!("{key}: {content}\n"))?;
+        mapping.insert(Value::String(key), Value::String(content));
     }
 
-    Ok(combined_content.trim_end().to_string())
+    Ok(serde_yaml::to_string(&mapping)?)
 }
